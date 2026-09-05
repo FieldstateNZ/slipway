@@ -1,0 +1,9 @@
+# Tests assert on known-good values, so panicking there is the point.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+
+# Proper nouns that `clippy::doc_markdown` would otherwise want in backticks.
+# `".."` keeps clippy's own default list as well as these.
+doc-valid-idents = ["OpenAPI", "PostgreSQL", "SQLite", ".."]

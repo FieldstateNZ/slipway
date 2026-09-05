@@ -43,7 +43,23 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      # slipway-api's tests need a Postgres container, so they run in the `api`
+      # job below rather than dragging Docker into the desktop app's job. Its
+      # fmt and clippy are covered above, which need no database.
+      - run: cargo test --workspace --exclude slipway-api
+
+  api:
+    name: API — test against Postgres
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # No Tauri system dependencies: `-p slipway-api` builds only that package
+      # and its dependencies. The integration tests start their own throwaway
+      # Postgres through testcontainers, using the Docker daemon the runner
+      # already provides.
+      - run: cargo test -p slipway-api
 
   tauri-build:
     name: Tauri — build smoke

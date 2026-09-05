@@ -141,11 +141,32 @@ never un-does completed tasks or forgets capture history. Graphs with
 dependency cycles are rejected. Details:
 [docs/data-model.md](docs/data-model.md).
 
+## Slipway API — the server side
+
+[`crates/slipway-api`](crates/slipway-api) is a REST service over Postgres: a
+task list where every item carries an ordered walkthrough of steps. No
+authentication and no learn-loop in v0.1, and no code shared with `slipway-core`
+today. It runs as its own process, and the desktop app is expected to surface it
+in future. AI write access comes from a generic MCP gateway that reads its
+generated OpenAPI 3.1 document; the service itself knows nothing about MCP.
+
+```sh
+docker run --rm -d -e POSTGRES_PASSWORD=slipway -e POSTGRES_DB=slipway -p 5432:5432 postgres:17
+SLIPWAY_API_DATABASE_URL=postgres://postgres:slipway@localhost/slipway cargo run -p slipway-api
+```
+
+Its docs are [crates/slipway-api/docs/README.md](crates/slipway-api/docs/README.md),
+with the domain map in [CONTEXT.md](crates/slipway-api/docs/CONTEXT.md) and the
+resolved specification ambiguities in
+[decisions.md](crates/slipway-api/docs/decisions.md).
+
 ## Development
 
 ```sh
 pnpm lint && pnpm typecheck && pnpm test   # TypeScript
-cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
+cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --exclude slipway-api   # the desktop app
+cargo test -p slipway-api                      # the API; needs Docker for Postgres
 ```
 
 The full-app E2E (WebdriverIO + [tauri-driver](https://crates.io/crates/tauri-driver))

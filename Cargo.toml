@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/slipway-core", "src-tauri"]
+members = ["crates/slipway-api", "crates/slipway-core", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,6 +13,51 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.34", features = ["bundled"] }
 thiserror = "2"
+
+# slipway-api only — the desktop app (slipway-core, src-tauri) depends on none
+# of these. See crates/slipway-api/docs/README.md.
+axum = "0.8"
+chrono = { version = "0.4", default-features = false, features = [
+  "clock",
+  "serde",
+  "std",
+] }
+sqlx = { version = "0.9", default-features = false, features = [
+  "chrono",
+  "macros",
+  "migrate",
+  "postgres",
+  "runtime-tokio",
+  "tls-rustls",
+  "uuid",
+] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid"] }
+uuid = { version = "1", features = ["serde", "v4"] }
+
+# Integration tests spin a throwaway Postgres; re-exports `testcontainers`
+# itself, so the two versions can never drift apart.
+testcontainers-modules = { version = "0.15", features = ["postgres"] }
+
+# Opted into by slipway-api (`[lints] workspace = true`) only. The desktop
+# crates predate these lints; bringing them under it is tracked separately.
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+pedantic = { level = "warn", priority = -1 }
+# `responses::item::ItemResponse` reads better than `responses::item::Response`,
+# and the module path is what keeps request/response/entity names apart.
+module_name_repetitions = "allow"
 
 [profile.release]
 codegen-units = 1
